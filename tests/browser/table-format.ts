@@ -32,7 +32,7 @@ try {
     ]
       .map(
         (value, i) =>
-          `| ${value} | ${i === 10 ? '限定的' : i % 2 ? '○' : '-'} | ○ |`,
+          `| ${value} | ${i === 3 ? '**2.5 ms (400 Hz)**' : i === 10 ? '限定的' : i % 2 ? '○' : '-'} | ${i === 4 ? '4本 (2×2または1×4)' : '○'} |`,
       )
       .join('\n');
   const original = '前の段落\n\n' + table + '\n\n後の段落';
@@ -117,10 +117,18 @@ try {
       Math.max(...pipePositions.map((row) => row[c])) -
       Math.min(...pipePositions.map((row) => row[c])),
   );
-  if (Math.max(...deltas) > editor.view.defaultCharacterWidth + 1)
+  if (Math.max(...deltas) > 1)
     throw new Error(
       'Pipe columns are not visually aligned: ' + JSON.stringify(deltas),
     );
+  const context = document.createElement('canvas').getContext('2d')!;
+  const style = getComputedStyle(editor.view.contentDOM);
+  context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const narrow = context.measureText('iiii').width;
+  const wideLatin = context.measureText('WWWW').width;
+  const japanese = context.measureText('日本').width;
+  if (Math.abs(narrow - wideLatin) > 0.1 || Math.abs(narrow - japanese) > 0.1)
+    throw new Error('Japanese and ASCII do not share a fixed grid');
   const selected = editor.view.state.selection.main;
   if (
     editor.view.state.doc.sliceString(selected.from, selected.to) !==
@@ -142,6 +150,8 @@ try {
       status: 'PASS',
       pipeColumnDeltasPx: deltas,
       spaceWidthPx: editor.view.defaultCharacterWidth,
+      fontFamily: style.fontFamily,
+      monospaceWidths: { narrow, wideLatin, japanese },
       renderingUnchanged: true,
       undoRedo: true,
       formatted,

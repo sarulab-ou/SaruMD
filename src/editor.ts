@@ -109,8 +109,9 @@ export class MarkdownEditor {
           '.cm-scroller': {
             overflow: 'auto',
             overflowAnchor: 'none',
-            fontFamily:
-              '"Cascadia Code", "BIZ UDGothic", "Yu Gothic UI", Consolas, monospace',
+            fontFamily: '"BIZ UDGothic", "MS Gothic", monospace',
+            fontVariantLigatures: 'none',
+            fontKerning: 'none',
             lineHeight: '1.85',
           },
           '.cm-content': { padding: '20px 0' },
@@ -213,8 +214,7 @@ export class MarkdownEditor {
     for (let node = tree.resolveInner(from, 1); node; node = node.parent!)
       if (['FencedCode', 'CodeBlock', 'CodeText'].includes(node.name))
         return null;
-    // Japanese fallback glyphs need not be exactly twice Cascadia's ASCII width.
-    // Use actual source-font metrics when available, with Unicode columns as fallback.
+    // Match the source's actual font metrics, including the monospace fallback.
     let measure: ((text: string) => number) | undefined;
     if (typeof CanvasRenderingContext2D !== 'undefined') {
       const context = document.createElement('canvas').getContext('2d');

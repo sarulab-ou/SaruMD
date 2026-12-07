@@ -1,5 +1,17 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.29：Editorの日本語等幅フォント
+
+EditorのフォントをCascadia Code優先からBIZ UDGothic → MS Gothic → monospaceへ変更し、合字とカーニングを無効にした。日本語と英数字の混在による表の丸め誤差を抑える。Viewer・メニュー・印刷のフォントは変更せず、表の余白の再調整は明示的な整形操作に任せ、自動保存しない。
+
+隔離ヘッドレスEdgeの`pnpm run test:table`で、日本語・英数字・太字・全角記号を含む14行を再整形し、各pipe列の位置ずれがすべて0pxになった。半角スペースは7px、`iiii`・`WWWW`・`日本`はいずれも28pxだった。表示HTMLと選択、Undo/Redo、再整形の不変も確認した（`.tools/table-format-smoke-result.json`）。従来の「半角1文字以内」ではなく1px以内を合格基準に強化した。実WebView2のGUI受入、MS Gothic単独の環境、パッケージ生成、インストール、commit/push、公開は未実施。
+
+型検査・Vitest19ファイル103件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・all-targets clippy（-D warnings）・fmtも成功した（`.tools/validate-monospace.log`）。既存の`test:scroll`と`test:zoom`も実描画で成功し、左右追従・クリック位置・数式印刷・50〜300%の倍率・選択とUndo・印刷内容を保持した。大きなJSチャンクの警告は継続する。
+
+公開準備として0.1.29へ更新し、READMEのタイトル・直接ダウンロード先を変更した。型検査・Vitest103件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・all-targets clippy・fmtを再確認した（`.tools/validate-0.1.29.log`）。隔離ヘッドレスEdgeの`test:table`・`test:scroll`・`test:zoom`も再実行して成功し、表の各pipe列の位置ずれはすべて0pxだった。Windows x64 GNU release、NSIS、更新用ZIPを生成し、7-Zip検査/隔離展開でexe（NSISマーカーのみ正規化）・DLL・ライセンス・更新スクリプト3件・現行アセット3件を原本と照合した。ZIPのmanifest内4ファイルも原本と一致した（`.tools/final-build-0.1.29.log`、`.tools/installer-audit-0.1.29.json`、`.tools/update-artifact-audit-0.1.29.json`）。
+
+インストーラー`SaruMD_0.1.29_x64-setup.exe`は6,433,656バイト、SHA-256 `b4801145f81887105ef30c359f6fbec4544cbe7329a71f90ccee8093a3b1eeb1`。更新用ZIP`SaruMD_0.1.29_x64-update.zip`は9,175,899バイト、SHA-256 `8dd107f56e410a01e9168691e20ec5a5af62d0e6ce4b8e56d0f989451fe3823f`。出力先は`target/verified/x86_64-pc-windows-gnu/release/bundle/`のnsis/update配下。製品名・製品/ファイルバージョンもSaruMD/0.1.29と一致した。既存のGNUクロスビルド・署名なしの警告は継続する。上記のパッケージ生成未実施の記述は実装確認時点であり、実WebView2のGUI受入・MS Gothic単独環境・MSVCビルド・今回版のインストールは引き続き未実施。
+
 ## v0.1.28公開確認（2026-12-07 10:40:15 JST）
 
 実装コミット`a79729dc5607dc008d7b5c4e07d5cd5777a24b95`をmasterへpushし、同じコミットをタグ`v0.1.28`として[SaruMD v0.1.28 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.28)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.28へ更新済み。
