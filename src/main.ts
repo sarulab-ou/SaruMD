@@ -18,6 +18,7 @@ import { runUpdate } from './updating';
 import { ViewModes } from './view-mode';
 import { captureSelection, restoreSelection } from './session';
 import { type DocumentZoom, setupDocumentZoom, zoomShortcut } from './zoom';
+import { setupPaneActivity } from './pane-activity';
 
 const state = new DocumentState();
 const mathStyle = document.createElement('style');
@@ -577,6 +578,12 @@ async function start(): Promise<void> {
     { open: bridge.link, report, hover: showLinkTarget },
   );
   await preview.ready;
+  const removePaneActivity = setupPaneActivity(
+    document.querySelector('#split')!,
+    document.querySelector('#preview')!,
+    preview,
+  );
+  preview.canScroll = () => ready && !exclusive && !printing && !modalOpen();
   scrollSync = new ScrollSync(
     [
       editorScrollPane(editor.view, () => preview.sourceLines),
@@ -616,7 +623,7 @@ async function start(): Promise<void> {
       viewModes.mode !== 'viewer' &&
       preview.renderedText === state.text
     )
-      editor.revealSource(offset);
+      editor.revealSource(offset, false);
   };
   editor.layoutChanged = () => scrollSync.refresh();
   const resize = new ResizeObserver((entries) =>
@@ -630,6 +637,7 @@ async function start(): Promise<void> {
     'unload',
     () => {
       resize.disconnect();
+      removePaneActivity();
       scrollSync.destroy();
     },
     { once: true },

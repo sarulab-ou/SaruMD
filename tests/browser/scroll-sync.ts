@@ -6,6 +6,7 @@ import { ScrollSync, editorScrollPane } from '../../src/scroll-sync';
 import { mathStyles } from '../../src/math-preview';
 import { ViewModes, type ViewMode } from '../../src/view-mode';
 import { setupMenus } from '../../src/menu';
+import { setupPaneActivity } from '../../src/pane-activity';
 
 const mathStyle = document.createElement('style');
 mathStyle.textContent = mathStyles;
@@ -81,6 +82,11 @@ $$
     },
   );
   await preview.ready;
+  const removeActivity = setupPaneActivity(
+    document.querySelector('#split')!,
+    frame,
+    preview,
+  );
   const sync = new ScrollSync(
     [
       editorScrollPane(editor.view, () => preview.sourceLines),
@@ -130,7 +136,7 @@ $$
   preview.layoutChanged = () => sync.refresh(true);
   preview.navigateToSource = (offset) => {
     if (modes.mode !== 'viewer' && preview.renderedText === text)
-      editor.revealSource(offset);
+      editor.revealSource(offset, false);
   };
   editor.layoutChanged = () => sync.refresh();
   const resize = new ResizeObserver((entries) =>
@@ -238,6 +244,7 @@ $$
     if ((hit?.offsetNode ?? fallback?.startContainer) !== node)
       throw new Error(`${name}: did not hit the intended text node`);
     const expected = expectedStart + (hit?.offset ?? fallback!.startOffset);
+    frame.focus();
     element.dispatchEvent(
       new MouseEvent('click', {
         bubbles: true,
@@ -251,7 +258,8 @@ $$
     if (
       actual !== expected ||
       editor.view.state.doc.toString() !== text ||
-      !editor.view.hasFocus
+      editor.view.hasFocus ||
+      document.activeElement !== frame
     )
       throw new Error(`${name}: source cursor ${actual}, expected ${expected}`);
     await frames();
@@ -404,6 +412,48 @@ $$
     }
     if (mode === 'split') check('split restored after single pane', 20);
   }
+  frame.focus();
+  doc.dispatchEvent(new Event('pointerdown'));
+  await frames();
+  const root = document.querySelector<HTMLElement>('#split')!;
+  if (
+    root.dataset.activePane !== 'viewer' ||
+    getComputedStyle(editor.view.dom).backgroundColor !== 'rgb(243, 244, 245)'
+  )
+    throw new Error('Inactive editor is not gray');
+  const beforeKeys = frame.contentWindow!.scrollY;
+  const beforeText = text;
+  doc.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }),
+  );
+  await frames();
+  if (frame.contentWindow!.scrollY <= beforeKeys)
+    throw new Error('j did not scroll down');
+  const down = frame.contentWindow!.scrollY;
+  doc.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'i', bubbles: true, cancelable: true }),
+  );
+  await frames();
+  if (
+    frame.contentWindow!.scrollY >= down ||
+    text !== beforeText ||
+    !editor.view.state.selection.eq(selection)
+  )
+    throw new Error('i did not scroll up or keys changed the source');
+  if (
+    Math.abs(
+      editorScrollPane(editor.view, () => preview.sourceLines).position().line -
+        preview.scrollPane().position().line,
+    ) > 0.1
+  )
+    throw new Error('Viewer keys lost scroll synchronization');
+  editor.focus();
+  if (
+    root.getAttribute('data-active-pane') !== 'editor' ||
+    frame.contentWindow!.getComputedStyle(doc.body).backgroundColor !==
+      'rgb(243, 244, 245)'
+  )
+    throw new Error('Inactive viewer is not gray');
   editor.undo();
   await wait(() => preview.renderedText === originalText);
   if (text !== originalText)
@@ -433,6 +483,10 @@ $$
     results,
     clicks,
     layouts,
+    paneActivity: {
+      viewerKeys: 'PASS',
+      inactiveBackground: 'rgb(243, 244, 245)',
+    },
     math: {
       count: math.length,
       fractionGap: denominator.top - numerator.bottom,
@@ -442,6 +496,7 @@ $$
     printHtml,
   });
   sync.destroy();
+  removeActivity();
   resize.disconnect();
   editor.view.destroy();
 } catch (error) {

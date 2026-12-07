@@ -42,6 +42,53 @@ async function setup() {
   return { frame, image, preview, worker: WorkerStub.current };
 }
 
+it('scrolls up with i and down with j, including repeat, and respects guards', async () => {
+  const { frame, preview } = await setup();
+  const doc = frame.contentDocument!;
+  const scroll = vi
+    .spyOn(frame.contentWindow!, 'scrollBy')
+    .mockImplementation(() => {});
+  const press = (key: string, options: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...options,
+    });
+    doc.dispatchEvent(event);
+    return event;
+  };
+  expect(press('j').defaultPrevented).toBe(true);
+  expect(scroll.mock.calls.at(-1)![1]).toBeGreaterThan(0);
+  expect(press('i').defaultPrevented).toBe(true);
+  expect(scroll.mock.calls.at(-1)![1]).toBeLessThan(0);
+  press('j', { repeat: true });
+  expect(scroll).toHaveBeenCalledTimes(3);
+  scroll.mockClear();
+  for (const options of [
+    { ctrlKey: true },
+    { altKey: true },
+    { metaKey: true },
+    { shiftKey: true },
+    { isComposing: true },
+    { keyCode: 229 },
+  ])
+    press('j', options);
+  preview.canScroll = () => false;
+  press('j');
+  preview.canScroll = () => true;
+  preview.setActive(false);
+  expect(doc.documentElement.dataset.active).toBe('false');
+  press('i');
+  preview.setActive(true);
+  const input = doc.createElement('input');
+  doc.body.append(input);
+  input.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }),
+  );
+  expect(scroll).not.toHaveBeenCalled();
+});
+
 it('forwards Alt+V from the sandboxed preview to the View menu', async () => {
   const { frame } = await setup();
   const received = vi.fn();

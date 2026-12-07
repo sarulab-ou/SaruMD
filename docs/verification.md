@@ -1,4 +1,18 @@
-# 検証記録（最終更新：2026-11-23）
+# 検証記録（最終更新：2026-12-07）
+
+## v0.1.26：Viewerのi/j操作とペイン選択の背景
+
+Viewerでiを上、jを下の3行分スクロールに割り当てた。IME/修飾キー/入力欄を除外し、モーダル・排他処理・印刷中も動作させない。iframeとEditorのfocus/pointerdownから最後の操作対象を識別し、非選択側の背景を#f3f4f5にした。Viewer本文クリックでソースのカーソルを移す際も、フォーカスはViewerに残す。本文・保存・Undo・プレビューのsandbox/CSP/DOMPurifyは維持した。
+
+Vitest18ファイル96件が成功した。キー方向・長押し・IME/修飾キー/入力欄/操作ガード、iframe内外の選択切り替え、メニュー中の選択維持、破棄時のイベント解除、フォーカスを奪わないソース位置移動を検査した。Rust core Linux25件/Windows27件・all-targets clippy（-D warnings）・fmtも成功（`.tools/validate-viewer-keys.log`）。
+
+`pnpm run check`・`pnpm run lint`・`pnpm run build`も成功した。既存の大きなJSチャンクの警告は継続。Windows向けの再パッケージ化やインストールは行っていない。
+
+隔離ヘッドレスEdgeの`pnpm run test:scroll`が成功した。i/jによる実スクロール、左右追従、本文・選択の保持、両側それぞれの非選択背景rgb(243, 244, 245)、Viewerクリック後のフォーカス保持と既存のソース位置合わせを確認した。3表示モードの切り替え、数式4件の印刷DOMも維持した（`.tools/scroll-smoke-result.json`）。既存試験が要求していた「クリックでEditorへフォーカス」を、新仕様の「Viewerに残す」へ更新して確認している。実WebView2でのGUI受入、インストール、commit/push、公開は未実施。
+
+公開準備で0.1.26へ更新し、READMEのタイトルと直接ダウンロード先を変更した。型検査・Vitest96件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・all-targets clippy・fmtを再確認した（`.tools/validate-0.1.26.log`）。Windows x64 GNU release、NSIS、更新用ZIPを生成し、7-Zip検査/隔離展開でexe（NSISマーカーのみ正規化）・DLL・ライセンス・更新スクリプト3件・現行アセット3件を原本と照合した。ZIPのmanifest内4ファイルも原本と一致した（`.tools/final-build-0.1.26.log`、`.tools/installer-audit-0.1.26.json`、`.tools/update-artifact-audit-0.1.26.json`）。
+
+インストーラー`SaruMD_0.1.26_x64-setup.exe`は6,424,455バイト、SHA-256 `d35212305cc6ed731ab86c0733ea93294a6d4d3dbbc315587f5f6a3c80f7a44e`。更新用ZIP`SaruMD_0.1.26_x64-update.zip`は9,163,499バイト、SHA-256 `5a10a2a83c5046e47eb4a40e471bfb12569607c48eabb1600d94b4fa87dccb3f`。出力先は`target/verified/x86_64-pc-windows-gnu/release/bundle/`のnsis/update配下。既存の大きなJSチャンク・GNUクロスビルド・署名なしの警告は継続する。
 
 ## v0.1.25公開確認（2026-11-23 10:25:53 JST）
 

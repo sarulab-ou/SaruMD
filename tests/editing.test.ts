@@ -135,6 +135,16 @@ describe('edit commands', () => {
     editor.replace();
     expect(document.activeElement?.getAttribute('name')).toBe('replace');
   });
+  it('moves the source cursor without stealing focus from the viewer', () => {
+    const editor = setup('abc\ndef');
+    const viewer = document.createElement('button');
+    document.body.append(viewer);
+    viewer.focus();
+    editor.revealSource(5, false);
+    expect(document.activeElement).toBe(viewer);
+    expect(editor.view.state.selection.main.head).toBe(5);
+    expect(editor.view.state.doc.toString()).toBe('abc\ndef');
+  });
   it('keeps readonly documents unchanged and only deletes selected text', async () => {
     const editor = setup('abc', true);
     select(editor, 0, 2);

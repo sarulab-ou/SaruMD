@@ -163,10 +163,10 @@ export class MarkdownEditor {
     this.view.focus();
     (backwards ? findPrevious : findNext)(this.view);
   }
-  revealSource(offset: number): void {
+  revealSource(offset: number, focus = true): void {
     if (this.view.composing || !Number.isSafeInteger(offset)) return;
     const position = Math.max(0, Math.min(this.view.state.doc.length, offset));
-    this.focus();
+    if (focus) this.focus();
     this.view.dispatch({
       selection: { anchor: position },
       effects: EditorView.scrollIntoView(position, { y: 'center' }),

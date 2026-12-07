@@ -138,6 +138,11 @@ button:disabled {
   flex-direction: column;
   overflow: hidden;
 }
+#split[data-active-pane='viewer'] .source-pane,
+#split[data-active-pane='viewer'] .cm-editor,
+#split[data-active-pane='viewer'] .cm-gutters {
+  background: #f3f4f5;
+}
 #editor {
   flex: 1;
   min-height: 0;
