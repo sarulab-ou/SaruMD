@@ -1,5 +1,13 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.29公開確認（2026-12-07 11:27:58 JST）
+
+実装コミット`56d065877dcbcab91e6c665c0aed79673c9ddfea`をmasterへpushし、同じコミットをタグ`v0.1.29`として[SaruMD v0.1.29 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.29)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.29へ更新済み。
+
+NSIS（6,433,656バイト）・更新用ZIP（9,175,899バイト）・SHA256SUMS.txt（189バイト）の3点を添付した。下書きと公開後のサイズ/GitHub digest、下書きからのダウンロード、公開URLからの認証なしダウンロードは原本のSHA-256と一致した。公開チェックサム自体も原本と一致し、公開READMEのタイトルとexeリンク・リリースページの取得も成功した（`.tools/release-0.1.29/published.json`、`.tools/draft-download-0.1.29/`、`.tools/public-release-0.1.29/`）。
+
+0.1.29のダウンロード専用プローブで生成ZIPのローカル検証と、現在版0.1.28からの公開版の検索・取得・検証が成功した。製品と同じRust/PowerShell経路で9,175,899バイト、SHA-256 `8dd107f56e410a01e9168691e20ec5a5af62d0e6ce4b8e56d0f989451fe3823f`を確認した。ユーザー文書の終了・インストール・実アプリのファイル置き換えは実行していない。下記の公開未実施の記述は実装確認時点の記録であり、実WebView2のGUI受入・MS Gothic単独環境・MSVCビルド・今回版のインストールは引き続き未実施。
+
 ## v0.1.29：Editorの日本語等幅フォント
 
 EditorのフォントをCascadia Code優先からBIZ UDGothic → MS Gothic → monospaceへ変更し、合字とカーニングを無効にした。日本語と英数字の混在による表の丸め誤差を抑える。Viewer・メニュー・印刷のフォントは変更せず、表の余白の再調整は明示的な整形操作に任せ、自動保存しない。
