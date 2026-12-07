@@ -24,6 +24,8 @@ Corepackがない場合はpnpmを別途導入してください。`pnpm dev`は�
 
 ## テストと整形
 
+`pnpm run test:table`は実HTMLの編集メニューとCodeMirrorを隔離Edgeで使い、添付例に近い14行の日本語/英数字の表を整形します。区切りの実座標、プレビューHTMLの不変、前後段落・選択・Undo/Redo・整形の冪等性を確認し、結果を`.tools/table-format-smoke-result.json`へ保存します。実WebView2のGUI受入とは区別します。
+
 同じ文書の前面化を検証する`src-tauri/tests/focus.rs`は対話Windowsデスクトップが必要なため、通常はignoreします。Windowsで`cargo test -p winmd --test focus --release -- --ignored --nocapture`、今回のWSL GNU環境では`bash scripts/rust-wsl.sh test -p winmd --test focus --release --target x86_64-pc-windows-gnu -- --ignored --nocapture`で実行します。専用ウィンドウだけを作成して破棄します。GNUのdebug DLLはexport数上限に達する場合があるためreleaseを使います。関連付けからの実アプリGUI受入は別途必要です。
 
 `pnpm run test:zoom`は隔離したヘッドレスEdgeで実CodeMirror/プレビューを描画し、ソース/iframeからのCtrl+;・Ctrl++・Ctrl+-・Ctrl+0・テンキー、3表示モードと50〜300%の範囲、本文・選択・Undo・論理閲覧位置・印刷DOMの保持を確認します。結果は`.tools/zoom-smoke-result.json`です。`test:session`は180%を含む更新後の復元も確認します。実WebView2でのGUI受入とは区別します。
@@ -67,9 +69,9 @@ pnpm desktop:build
 設定されたbeforeBuildCommandが型チェックとフロントエンドビルドを実行し、NSISを作成します。ワークスペースルートの標準出力先：
 
 - `target/x86_64-pc-windows-msvc/release/SaruMD.exe`
-- `target/x86_64-pc-windows-msvc/release/bundle/nsis/SaruMD_0.1.27_x64-setup.exe`
+- `target/x86_64-pc-windows-msvc/release/bundle/nsis/SaruMD_0.1.28_x64-setup.exe`
 
-`CARGO_TARGET_DIR`で出力先を変更できます。今回生成したGNU試用版は`target/verified/x86_64-pc-windows-gnu/release/`にあります。公開用の[v0.1.27リリース](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.27)から初回導入用インストーラー・更新用ZIP・SHA-256チェックサムを取得できます。
+`CARGO_TARGET_DIR`で出力先を変更できます。今回生成したGNU試用版は`target/verified/x86_64-pc-windows-gnu/release/`にあります。公開用の[v0.1.28リリース](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.28)から初回導入用インストーラー・更新用ZIP・SHA-256チェックサムを取得できます。
 
 MSVC版は今回未生成です。Tauriが公式にサポートするWindowsターゲットはMSVCです。[公式Windowsビルド資料](https://v2.tauri.app/distribute/windows-installer/)
 

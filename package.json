@@ -1,6 +1,6 @@
 {
   "name": "sarumd",
-  "version": "0.1.27",
+  "version": "0.1.28",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -12,6 +12,7 @@
     "test:scroll": "node scripts/test-scroll.mjs",
     "test:session": "node scripts/test-scroll.mjs --session",
     "test:zoom": "node scripts/test-scroll.mjs --zoom",
+    "test:table": "node scripts/test-scroll.mjs --table",
     "lint": "eslint src tests scripts && prettier --check .",
     "format": "prettier --write .",
     "build": "tsc --noEmit && vite build",

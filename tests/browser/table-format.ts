@@ -1,0 +1,155 @@
+import '../../src/style.css';
+import { MarkdownEditor } from '../../src/editor';
+import { markdownHtml } from '../../src/markdown';
+import { setupMenus } from '../../src/menu';
+import { redo } from '@codemirror/commands';
+
+const settle = async () => {
+  for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
+};
+try {
+  const template = new DOMParser().parseFromString(
+    await (await fetch('/index.html')).text(),
+    'text/html',
+  );
+  document.body.innerHTML = template.body.innerHTML;
+  document.querySelectorAll('script').forEach((node) => node.remove());
+  const table =
+    '| 保存データ                  | NVIDIA | 猿渡研での提案 |\n| -------------------- | ------ | ------- |\n' +
+    [
+      '5G SRS I/Q',
+      'Wi-Fi CSI',
+      'UWB CIR',
+      '同期RGB画像',
+      'Depth画像',
+      'LiDAR点群',
+      '3D Gaussian Splatting',
+      'IMU',
+      'cm級位置Ground Truth',
+      '6DoF姿勢Ground Truth',
+      '屋内・屋外の多様な環境',
+      '長期間の環境変化',
+    ]
+      .map(
+        (value, i) =>
+          `| ${value} | ${i === 10 ? '限定的' : i % 2 ? '○' : '-'} | ○ |`,
+      )
+      .join('\n');
+  const original = '前の段落\n\n' + table + '\n\n後の段落';
+  const editor = new MarkdownEditor(
+    document.querySelector('#editor')!,
+    original,
+    false,
+    () => {},
+  );
+  const button = document.querySelector<HTMLButtonElement>('#format-table')!;
+  const menu = document.querySelector<HTMLElement>('#edit-menu')!;
+  setupMenus(
+    [
+      {
+        trigger: document.querySelector('#edit-menu-button')!,
+        menu,
+        key: 'e',
+        onOpen: () => {
+          button.disabled = !editor.canFormatTable;
+        },
+      },
+    ],
+    () => false,
+  );
+  button.addEventListener('click', () => editor.formatSelectedTable());
+  const open = () =>
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'e',
+        altKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  await document.fonts.ready;
+  await settle();
+  open();
+  if (!button.disabled) throw new Error('Unselected table enabled');
+  document.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+  );
+  editor.view.dispatch({
+    selection: {
+      anchor: original.indexOf('|'),
+      head: original.indexOf('|') + table.length + 1,
+    },
+  });
+  open();
+  if (button.disabled) throw new Error('Selected table disabled');
+  button.click();
+  await settle();
+  const formatted = editor.view.state.doc.toString();
+  if (
+    !menu.hidden ||
+    formatted === original ||
+    markdownHtml(formatted) !== markdownHtml(original)
+  )
+    throw new Error('Menu did not format or changed rendering');
+  const pipePositions = [...editor.view.contentDOM.querySelectorAll('.cm-line')]
+    .filter((line) => line.textContent?.startsWith('|'))
+    .map((line) => {
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      const result: number[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let i = 0; i < node.textContent!.length; i++)
+          if (node.textContent![i] === '|') {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            result.push(range.getBoundingClientRect().left);
+          }
+      }
+      return result;
+    });
+  if (
+    pipePositions.length !== 14 ||
+    pipePositions.some((row) => row.length !== 4)
+  )
+    throw new Error('Expected 14 visible table lines');
+  const deltas = pipePositions[0].map(
+    (_, c) =>
+      Math.max(...pipePositions.map((row) => row[c])) -
+      Math.min(...pipePositions.map((row) => row[c])),
+  );
+  if (Math.max(...deltas) > editor.view.defaultCharacterWidth + 1)
+    throw new Error(
+      'Pipe columns are not visually aligned: ' + JSON.stringify(deltas),
+    );
+  const selected = editor.view.state.selection.main;
+  if (
+    editor.view.state.doc.sliceString(selected.from, selected.to) !==
+    formatted.slice(original.indexOf('|'), formatted.lastIndexOf('|') + 1)
+  )
+    throw new Error('Table selection lost');
+  editor.formatSelectedTable();
+  if (editor.view.state.doc.toString() !== formatted)
+    throw new Error('Formatting is not idempotent');
+  editor.undo();
+  if (editor.view.state.doc.toString() !== original)
+    throw new Error('Undo did not restore original');
+  redo(editor.view);
+  if (editor.view.state.doc.toString() !== formatted)
+    throw new Error('Redo failed');
+  await fetch('/__scroll_probe_result', {
+    method: 'POST',
+    body: JSON.stringify({
+      status: 'PASS',
+      pipeColumnDeltasPx: deltas,
+      spaceWidthPx: editor.view.defaultCharacterWidth,
+      renderingUnchanged: true,
+      undoRedo: true,
+      formatted,
+    }),
+  });
+} catch (error) {
+  await fetch('/__scroll_probe_result', {
+    method: 'POST',
+    body: JSON.stringify({ status: 'FAIL', error: String(error) }),
+  });
+}

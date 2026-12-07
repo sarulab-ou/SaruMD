@@ -21,6 +21,8 @@ import {
 } from './image-paste';
 import { formatTimestamp, type ClipboardContents } from './editing';
 import { editorLinks, type EditorLinks } from './editor-links';
+import { ensureSyntaxTree } from '@codemirror/language';
+import { formatTable } from './table-format';
 
 export class MarkdownEditor {
   readonly view: EditorView;
@@ -192,6 +194,65 @@ export class MarkdownEditor {
   }
   insertTimestamp(date = new Date()): void {
     if (this.canEdit) this.insertText(formatTimestamp(date));
+    this.focus();
+  }
+  private tableEdit(): { from: number; to: number; text: string } | null {
+    if (
+      !this.canEdit ||
+      this.view.state.selection.ranges.length !== 1 ||
+      !this.hasSelection
+    )
+      return null;
+    const { doc, selection } = this.view.state;
+    const range = selection.main;
+    const from = doc.lineAt(range.from).from;
+    const to = doc.lineAt(range.to - 1).to;
+    if (to - from > 512 * 1024) return null;
+    const tree = ensureSyntaxTree(this.view.state, to, 50);
+    if (!tree) return null;
+    for (let node = tree.resolveInner(from, 1); node; node = node.parent!)
+      if (['FencedCode', 'CodeBlock', 'CodeText'].includes(node.name))
+        return null;
+    // Japanese fallback glyphs need not be exactly twice Cascadia's ASCII width.
+    // Use actual source-font metrics when available, with Unicode columns as fallback.
+    let measure: ((text: string) => number) | undefined;
+    if (typeof CanvasRenderingContext2D !== 'undefined') {
+      const context = document.createElement('canvas').getContext('2d');
+      if (context) {
+        const style = getComputedStyle(this.view.contentDOM);
+        context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const space = context.measureText(' ').width;
+        if (space > 0)
+          measure = (value) => context.measureText(value).width / space;
+      }
+    }
+    const text = formatTable(doc.sliceString(from, to), measure);
+    return text === null ? null : { from, to, text };
+  }
+  get canFormatTable(): boolean {
+    return this.tableEdit() !== null;
+  }
+  formatSelectedTable(): void {
+    const edit = this.tableEdit();
+    if (!edit) return;
+    if (this.view.state.doc.sliceString(edit.from, edit.to) === edit.text) {
+      this.focus();
+      return;
+    }
+    const backwards =
+      this.view.state.selection.main.anchor >
+      this.view.state.selection.main.head;
+    this.view.dispatch({
+      changes: { from: edit.from, to: edit.to, insert: edit.text },
+      selection: {
+        anchor: backwards ? edit.from + edit.text.length : edit.from,
+        head: backwards ? edit.from : edit.from + edit.text.length,
+      },
+      annotations: [
+        Transaction.userEvent.of('input.table'),
+        isolateHistory.of('full'),
+      ],
+    });
     this.focus();
   }
   private insertText(text: string, userEvent = 'input'): void {

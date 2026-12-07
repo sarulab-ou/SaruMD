@@ -93,6 +93,7 @@ function refreshEditMenu(): void {
     delete: !editor.canEdit || !editor.hasSelection,
     replace: !editor.canEdit,
     timestamp: !editor.canEdit,
+    'format-table': !editor.canFormatTable,
   };
   for (const [id, value] of Object.entries(disabled))
     document.querySelector<HTMLButtonElement>(`#${id}`)!.disabled = value;
@@ -442,6 +443,7 @@ const handlers: Record<string, () => Promise<unknown> | void> = {
   'find-previous': edit(() => editor.findNext(true)),
   replace: edit(() => editor.replace()),
   timestamp: edit(() => editor.insertTimestamp()),
+  'format-table': edit(() => editor.formatSelectedTable()),
 };
 for (const [id, handler] of Object.entries(handlers)) {
   document.getElementById(id)!.addEventListener('click', () => {

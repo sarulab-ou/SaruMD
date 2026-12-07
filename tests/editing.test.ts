@@ -135,6 +135,43 @@ describe('edit commands', () => {
     editor.replace();
     expect(document.activeElement?.getAttribute('name')).toBe('replace');
   });
+  it('formats only the selected table lines in one undo step and keeps a backward selection', () => {
+    const table = '| 日本語 | x |\n| --- | ---: |\n| abc | 12 |';
+    const original = '前の段落\n\n' + table + '\n\n後の段落';
+    const editor = setup(original);
+    const from = original.indexOf('|');
+    const end = from + table.length;
+    select(editor, end + 1, from);
+    expect(editor.canFormatTable).toBe(true);
+    editor.formatSelectedTable();
+    const formatted = editor.view.state.doc.toString();
+    expect(formatted).not.toBe(original);
+    expect(formatted.startsWith('前の段落\n\n')).toBe(true);
+    expect(formatted.endsWith('\n\n後の段落')).toBe(true);
+    expect(editor.view.state.selection.main.anchor).toBeGreaterThan(
+      editor.view.state.selection.main.head,
+    );
+    editor.undo();
+    expect(editor.view.state.doc.toString()).toBe(original);
+    redo(editor.view);
+    expect(editor.view.state.doc.toString()).toBe(formatted);
+  });
+  it('does not format unselected, readonly, incomplete or fenced-code tables', () => {
+    const table = '| a | 日本語 |\n|---|---|\n|x|y|';
+    for (const [text, readonly, selected] of [
+      [table, false, false],
+      [table, true, true],
+      ['```md\n' + table + '\n```', false, true],
+      [table.split('\n')[2], false, true],
+    ] as const) {
+      const editor = setup(text, readonly);
+      if (selected)
+        select(editor, text.indexOf('|'), text.lastIndexOf('|') + 1);
+      expect(editor.canFormatTable).toBe(false);
+      editor.formatSelectedTable();
+      expect(editor.view.state.doc.toString()).toBe(text);
+    }
+  });
   it('moves the source cursor without stealing focus from the viewer', () => {
     const editor = setup('abc\ndef');
     const viewer = document.createElement('button');

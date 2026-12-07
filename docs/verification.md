@@ -1,5 +1,19 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.28：選択テーブルの整形
+
+「編集 → テーブルを整形」を追加した。選択した行を単一の完全なGFMテーブルとして検査し、セル内容・列寄せを維持して余白と区切り行を揃える。Editorの現在のフォントの表示幅を測り、日本語と英数字が混在しても列境界の誤差が累積しないようにした。未選択・読み取り専用・不完全な表・コードブロック内・上限超過は書き換えない。1回のUndoで戻し、逆方向の選択や前後の段落を保持する。保存処理やプレビュー権限は変更していない。
+
+Vitestの表整形テストは、日本語/英数字の列、左右中央指定、欠けた空セル、エスケープpipe、コード/リンク/太字、全半角・結合文字・絵文字、表示HTMLの一致、冪等性、不正入力の拒否を検査した。編集コマンドでは範囲外の保持、逆方向選択、Undo/Redo、コードブロックと読み取り専用の拒否を確認した。
+
+最終の型検査・Vitest19ファイル103件・lint・フロントエンドビルドが成功した。Rust core Linux25件/Windows27件・all-targets clippy（-D warnings）・fmtも成功（`.tools/validate-table-format.log`）。既存の大きなJSチャンクの警告は継続する。
+
+隔離ヘッドレスEdgeの`pnpm run test:table`が成功した。実際の編集メニューから14行の表を整形し、pipeの実座標のばらつきは最大7.219pxで、半角1文字の8.203px未満だった。表示HTML・前後段落・選択・Undo/Redoと再整形の不変を確認した（`.tools/table-format-smoke-result.json`）。スペースで揃えるため完全なピクセル一致や外部エディターでの同一配置は保証しない。実WebView2のGUI受入、パッケージ生成、インストール、commit/push、公開は未実施。
+
+公開準備として0.1.28へ更新し、READMEのタイトルと直接ダウンロード先を変更した。型検査・Vitest103件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・all-targets clippy・fmtを再確認した（`.tools/validate-0.1.28.log`）。Windows x64 GNU release、NSIS、更新用ZIPを生成し、7-Zip検査/隔離展開でexe（NSISマーカーのみ正規化）・DLL・ライセンス・更新スクリプト3件・現行アセット3件を原本と照合した。ZIPのmanifest内4ファイルも原本と一致した（`.tools/final-build-0.1.28.log`、`.tools/installer-audit-0.1.28.json`、`.tools/update-artifact-audit-0.1.28.json`）。
+
+インストーラー`SaruMD_0.1.28_x64-setup.exe`は6,433,249バイト、SHA-256 `48118983fa5decedeaeaaa8ced4f5a8ab166cb6d0934c8bf84e6098a1f0d44d5`。更新用ZIP`SaruMD_0.1.28_x64-update.zip`は9,175,500バイト、SHA-256 `e9707b84a3e15397f19186b7a7b8f50c5bd1684c8f8077b0c2bd30875d42c542`。出力先は`target/verified/x86_64-pc-windows-gnu/release/bundle/`のnsis/update配下。既存のGNUクロスビルド・署名なしの警告も継続する。
+
 ## v0.1.27公開確認（2026-12-07 10:09:26 JST）
 
 実装コミット`1233b8c4508d382ef13cd84e83515be2c36ed9bf`をmasterへpushし、同じコミットをタグ`v0.1.27`として[SaruMD v0.1.27 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.27)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.27へ更新済み。
