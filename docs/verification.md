@@ -1,5 +1,13 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.26公開確認（2026-12-07 09:39:54 JST）
+
+実装コミット`fad07b419840cf3e6a0758cf1dc5f634f5a8f46d`をmasterへpushし、同じコミットをタグ`v0.1.26`として[SaruMD v0.1.26 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.26)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.26へ更新済み。
+
+NSIS（6,424,455バイト）・更新用ZIP（9,163,499バイト）・SHA256SUMS.txt（189バイト）の3点を添付した。下書きのサイズ/GitHub digest、下書きからのダウンロード、公開URLからの認証なしダウンロードは原本のSHA-256と一致した。公開チェックサム自体も原本と一致し、公開READMEのタイトルとexeリンク・リリースページの取得も成功した（`.tools/release-0.1.26/published.json`、`.tools/draft-download-0.1.26/`、`.tools/public-release-0.1.26/`）。
+
+0.1.26のダウンロード専用プローブで生成ZIPをローカル検証し、現在版0.1.25からの公開版の検索・取得・検証も成功した。製品と同じRust/PowerShell経路で9,163,499バイト、SHA-256 `5a10a2a83c5046e47eb4a40e471bfb12569607c48eabb1600d94b4fa87dccb3f`を確認した。ユーザー文書の終了・インストール・実アプリのファイル置き換えは実行していない。下記の公開未実施の記述は実装確認時点の記録であり、実WebView2のGUI受入・MSVCビルド・今回版のインストールは引き続き未実施。
+
 ## v0.1.26：Viewerのi/j操作とペイン選択の背景
 
 Viewerでiを上、jを下の3行分スクロールに割り当てた。IME/修飾キー/入力欄を除外し、モーダル・排他処理・印刷中も動作させない。iframeとEditorのfocus/pointerdownから最後の操作対象を識別し、非選択側の背景を#f3f4f5にした。Viewer本文クリックでソースのカーソルを移す際も、フォーカスはViewerに残す。本文・保存・Undo・プレビューのsandbox/CSP/DOMPurifyは維持した。
