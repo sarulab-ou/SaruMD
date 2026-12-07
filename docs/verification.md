@@ -1,5 +1,13 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.30公開確認（2026-12-07 17:29:22 JST）
+
+実装コミット`e335fc8fe9114cd38aa579e480bb9ba5768746fc`をmasterへpushし、同じコミットをタグ`v0.1.30`として[SaruMD v0.1.30 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.30)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.30へ更新済み。
+
+NSIS（10,868,815バイト）・更新用ZIP（13,565,012バイト）・SHA256SUMS.txt（189バイト）の3点を添付した。下書きと公開後のサイズ/GitHub digest、下書きからのダウンロード、公開URLからの認証なしダウンロードは原本のSHA-256と一致した。公開チェックサム自体も原本と一致し、公開READMEのタイトルとexeリンク・リリースページの取得も成功した（`.tools/release-0.1.30/published.json`、`.tools/draft-download-0.1.30/`、`.tools/public-release-0.1.30/`）。
+
+0.1.30のダウンロード専用プローブで生成ZIPのローカル検証と、現在版0.1.29からの公開版の検索・取得・検証が成功した。製品と同じRust/PowerShell経路で13,565,012バイト、SHA-256 `d1844cfebfa048cb17eb4dc177f2d843a3651a0ccc7260b007ed307f66400d54`を確認した。同梱TTF2件のステージ済みバイト列も上流のSHA-256と一致した。ユーザー文書の終了・インストール・実アプリのファイル置き換えは実行していない。下記の公開未実施の記述は実装確認時点の記録であり、実WebView2でのGUI受入（関連付けダブルクリック・最大化を含む）・異なるDPI環境・MSVCビルド・今回版のインストールは引き続き未実施。
+
 ## v0.1.30の配布ビルド検証
 
 公開準備として0.1.30へ更新し、READMEのタイトル・直接ダウンロード先と最大化/同梱フォントの案内を更新した。型検査・Vitest19ファイル103件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・Windows desktopを含むall-targets clippy（-D warnings）・fmtを再確認した（`.tools/validate-0.1.30.log`）。隔離ヘッドレスEdgeの`test:table`・`test:scroll`・`test:zoom`も再実行して成功し、各pipe列のずれは0px、通常/太字・14px/18pxのアンダーバーの最大alphaはすべて255だった。
