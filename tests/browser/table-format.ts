@@ -35,7 +35,8 @@ try {
           `| ${value} | ${i === 3 ? '**2.5 ms (400 Hz)**' : i === 10 ? '限定的' : i % 2 ? '○' : '-'} | ${i === 4 ? '4本 (2×2または1×4)' : '○'} |`,
       )
       .join('\n');
-  const original = '前の段落\n\n' + table + '\n\n後の段落';
+  const original =
+    '前の段落 sample_id_01 file_name.md __value__\n\n' + table + '\n\n後の段落';
   const editor = new MarkdownEditor(
     document.querySelector('#editor')!,
     original,
@@ -119,7 +120,8 @@ try {
   );
   if (Math.max(...deltas) > 1)
     throw new Error(
-      'Pipe columns are not visually aligned: ' + JSON.stringify(deltas),
+      'Pipe columns are not visually aligned: ' +
+        JSON.stringify({ deltas, pipePositions, formatted }),
     );
   const context = document.createElement('canvas').getContext('2d')!;
   const style = getComputedStyle(editor.view.contentDOM);
@@ -129,6 +131,28 @@ try {
   const japanese = context.measureText('日本').width;
   if (Math.abs(narrow - wideLatin) > 0.1 || Math.abs(narrow - japanese) > 0.1)
     throw new Error('Japanese and ASCII do not share a fixed grid');
+  // A fixed grid alone is insufficient: BIZ UDGothic's underscore can be faint.
+  const glyphCanvas = document.createElement('canvas');
+  glyphCanvas.width = 80;
+  glyphCanvas.height = 60;
+  const glyphContext = glyphCanvas.getContext('2d')!;
+  const underscoreInk = [14, 18].flatMap((size) =>
+    [400, 700].map((weight) => {
+      glyphContext.clearRect(0, 0, 80, 60);
+      glyphContext.font = `${weight} ${size}px ${style.fontFamily}`;
+      glyphContext.fillText('_', 10, 30);
+      const data = glyphContext.getImageData(0, 0, 80, 60).data;
+      let maxAlpha = 0;
+      for (let i = 3; i < data.length; i += 4)
+        maxAlpha = Math.max(maxAlpha, data[i]);
+      if (maxAlpha < 128)
+        throw new Error(`Underscore is too faint at ${size}px/${weight}`);
+      for (const sample of ['iiii', 'WWWW', '日本', '____'])
+        if (Math.abs(glyphContext.measureText(sample).width - size * 2) > 0.1)
+          throw new Error(`Source font grid changed at ${size}px/${weight}`);
+      return { size, weight, maxAlpha };
+    }),
+  );
   const selected = editor.view.state.selection.main;
   if (
     editor.view.state.doc.sliceString(selected.from, selected.to) !==
@@ -152,6 +176,7 @@ try {
       spaceWidthPx: editor.view.defaultCharacterWidth,
       fontFamily: style.fontFamily,
       monospaceWidths: { narrow, wideLatin, japanese },
+      underscoreInk,
       renderingUnchanged: true,
       undoRedo: true,
       formatted,

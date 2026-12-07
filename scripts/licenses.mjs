@@ -165,5 +165,16 @@ for (const pkg of metadata.packages) {
   addPackage(path.dirname(windowsPath), pkg.name, pkg.version, pkg.license);
 }
 fs.mkdirSync('docs', { recursive: true });
+sections.push(
+  `\n${'='.repeat(72)}\nUDEV Gothic HS@2.2.0 (bundled Editor font)\nLicense: OFL-1.1\n`,
+);
+for (const file of [
+  'UDEVGothic-OFL.txt',
+  'BIZUDGothic-OFL.txt',
+  'JetBrainsMono-OFL.txt',
+])
+  sections.push(
+    `\n--- ${file} ---\n${fs.readFileSync(path.join('docs/licenses', file), 'utf8')}\n`,
+  );
 fs.writeFileSync('docs/third-party-licenses.txt', sections.join(''), 'utf8');
 console.log(`Wrote full notices for ${seen.size} installed npm/Rust packages.`);

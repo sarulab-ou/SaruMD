@@ -6,6 +6,7 @@
 *.json text eol=lf
 *.png binary
 *.ico binary
+*.ttf binary
 # Preserve upstream license text exactly, including line endings and whitespace.
 docs/licenses/*.txt -text -whitespace
 docs/third-party-licenses.txt -text -whitespace

@@ -23,6 +23,7 @@ import { formatTimestamp, type ClipboardContents } from './editing';
 import { editorLinks, type EditorLinks } from './editor-links';
 import { ensureSyntaxTree } from '@codemirror/language';
 import { formatTable } from './table-format';
+import './editor-font.css';
 
 export class MarkdownEditor {
   readonly view: EditorView;
@@ -109,7 +110,7 @@ export class MarkdownEditor {
           '.cm-scroller': {
             overflow: 'auto',
             overflowAnchor: 'none',
-            fontFamily: '"BIZ UDGothic", "MS Gothic", monospace',
+            fontFamily: '"SaruMD Editor", "MS Gothic", monospace',
             fontVariantLigatures: 'none',
             fontKerning: 'none',
             lineHeight: '1.85',

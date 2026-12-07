@@ -543,6 +543,11 @@ window.addEventListener('focus', () => guard(checkExternal));
 document.addEventListener('compositionend', () => guard(checkExternal));
 
 async function start(): Promise<void> {
+  // Load both bundled weights before CodeMirror measures its initial line layout.
+  await Promise.all([
+    document.fonts.load('14px "SaruMD Editor"'),
+    document.fonts.load('700 14px "SaruMD Editor"'),
+  ]);
   split = setupSplit();
   // Register targeted events BEFORE loading state; backend owns startup documents already.
   await getCurrentWebviewWindow().listen('document-close-requested', () => {

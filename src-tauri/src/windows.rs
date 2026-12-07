@@ -4,11 +4,12 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use winmd_core::Result;
 
-fn create_window(app: &AppHandle, id: &str) -> Result<()> {
+fn create_window(app: &AppHandle, id: &str, maximized: bool) -> Result<()> {
     let window = WebviewWindowBuilder::new(app, id, WebviewUrl::App("index.html".into()))
         .title("無題")
         .inner_size(1180.0, 800.0)
         .min_inner_size(760.0, 440.0)
+        .maximized(maximized)
         .decorations(true)
         .on_navigation(|url| {
             // App assets only. All external navigation, including about:blank popups, is refused.
@@ -73,7 +74,7 @@ pub fn restore(app: &AppHandle, workspace: winmd_core::session::Workspace) {
                 .lock()
                 .map_err(|_| "復元状態を保持できません。")?
                 .insert(id.clone(), document.ui);
-            if let Err(error) = create_window(app, &id) {
+            if let Err(error) = create_window(app, &id, false) {
                 state.lock()?.docs.remove(&id);
                 state
                     .resume
@@ -128,7 +129,7 @@ pub fn new_document(app: &AppHandle) -> Result<()> {
         let id = state.lock()?.create();
         id
     };
-    if let Err(error) = create_window(app, &id) {
+    if let Err(error) = create_window(app, &id, false) {
         app.state::<AppState>().lock()?.docs.remove(&id);
         return Err(error);
     }
@@ -136,6 +137,10 @@ pub fn new_document(app: &AppHandle) -> Result<()> {
 }
 
 pub fn open_path(app: &AppHandle, path: &Path) -> Result<()> {
+    open_path_with_maximized(app, path, false)
+}
+
+fn open_path_with_maximized(app: &AppHandle, path: &Path, maximized: bool) -> Result<()> {
     let (id, created) = {
         let state = app.state::<AppState>();
         let update = state.update()?;
@@ -144,7 +149,7 @@ pub fn open_path(app: &AppHandle, path: &Path) -> Result<()> {
         opened
     };
     if created {
-        if let Err(error) = create_window(app, &id) {
+        if let Err(error) = create_window(app, &id, maximized) {
             app.state::<AppState>().lock()?.docs.remove(&id);
             return Err(error);
         }
@@ -190,7 +195,9 @@ pub fn drain(app: &AppHandle) {
                 } else {
                     launch.cwd.join(path)
                 };
-                if let Err(error) = open_path(app, &path) {
+                // File-association launches start new document windows maximized.
+                // Existing documents keep their size and unsaved buffer via the focus path.
+                if let Err(error) = open_path_with_maximized(app, &path, true) {
                     show_error(app, &error);
                 }
             }

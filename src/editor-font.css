@@ -1,0 +1,14 @@
+@font-face {
+  font-family: 'SaruMD Editor';
+  src: url('./fonts/UDEVGothicHS-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SaruMD Editor';
+  src: url('./fonts/UDEVGothicHS-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}

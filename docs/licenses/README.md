@@ -1,5 +1,7 @@
 # 補足ライセンスの出典
 
+2026-12-07追加：Editorに同梱する[UDEV Gothic HS v2.2.0](https://github.com/yuru7/udev-gothic/releases/tag/v2.2.0)のRegular/BoldはOFL-1.1。固定タグから[UDEV GothicのLICENSE](https://github.com/yuru7/udev-gothic/blob/v2.2.0/LICENSE)を`UDEVGothic-OFL.txt`、元フォントの[LICENSE_BIZUDGothic](https://github.com/yuru7/udev-gothic/blob/v2.2.0/source/LICENSE_BIZUDGothic)を`BIZUDGothic-OFL.txt`、[LICENSE_JetBrainsMono](https://github.com/yuru7/udev-gothic/blob/v2.2.0/source/LICENSE_JetBrainsMono)を`JetBrainsMono-OFL.txt`へ無加工で収録。`scripts/licenses.mjs`で配布用通知へ統合する。アプリ本体のMITライセンスとは区別する。[配布ZIP・フォントのSHA-256](../../src/fonts/README.md)
+
 2026-10-27追加：`BSL-1.0.txt`は[SPDX公式BSL-1.0本文](https://github.com/spdx/license-list-data/blob/main/text/BSL-1.0.txt)。clipboard-win 5.4.3のCargo.tomlの`license = "BSL-1.0"`を確認し、配布パッケージに独立した本文がないため補足した。
 
 2026-10-26に公式上流から取得した本文。公開パッケージに独立したライセンスファイルがない場合の補足に使う。`scripts/licenses.mjs` が配布用の `docs/third-party-licenses.txt` に統合する。

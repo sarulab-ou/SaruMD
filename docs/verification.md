@@ -1,5 +1,31 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.30の配布ビルド検証
+
+公開準備として0.1.30へ更新し、READMEのタイトル・直接ダウンロード先と最大化/同梱フォントの案内を更新した。型検査・Vitest19ファイル103件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・Windows desktopを含むall-targets clippy（-D warnings）・fmtを再確認した（`.tools/validate-0.1.30.log`）。隔離ヘッドレスEdgeの`test:table`・`test:scroll`・`test:zoom`も再実行して成功し、各pipe列のずれは0px、通常/太字・14px/18pxのアンダーバーの最大alphaはすべて255だった。
+
+Windows x64 GNU release exe（35,738,632バイト）・NSIS・更新用ZIPを生成した（`.tools/final-build-0.1.30.log`）。7-Zip検査/隔離展開でexe（NSISマーカーのみ正規化）・DLL・ライセンス・更新スクリプト3件・現行アセット5件（フォント2件を含む）を原本と照合した。ZIPのmanifest内4ファイルも原本と一致した。同梱TTFは上流と同じSHA-256を維持し、配布用通知にフォントの通知3件の全文が含まれることも確認した（`.tools/installer-audit-0.1.30.json`、`.tools/update-artifact-audit-0.1.30.json`、`.tools/font-assets-audit.json`）。製品名と製品/ファイルバージョンはSaruMD/0.1.30と一致した。
+
+インストーラー`SaruMD_0.1.30_x64-setup.exe`は10,868,815バイト、SHA-256 `87d7feb31a33c638a0169d72588075db8f1234e0403c5d0fb7f6861014d02967`。更新用ZIP`SaruMD_0.1.30_x64-update.zip`は13,565,012バイト、SHA-256 `d1844cfebfa048cb17eb4dc177f2d843a3651a0ccc7260b007ed307f66400d54`。出力先は`target/verified/x86_64-pc-windows-gnu/release/bundle/`のnsis/update配下。下記のパッケージ生成未実施の記述は実装確認時点の記録であり、実WebView2でのGUI受入（関連付けダブルクリック・最大化を含む）・異なるDPI環境・MSVCビルド・今回版のインストールは引き続き未実施。既存の大きなJSチャンク・GNUクロスビルド・署名なしの警告は継続する。
+
+## v0.1.30：アンダーバーの視認性
+
+0.1.29で優先したBIZ UDGothicのアンダーバーが薄いという報告を、隔離ヘッドレスEdgeで再現した。同じ`sample_id_01`・`file_name.md`・`__value__`をBIZ UDGothic/MS Gothic/Consolasで14px・18px表示し、PNGを目視確認した。CDPのplatform fontsでも各フォントの実使用を確認した。透明canvasに黒の`_`を描画した際の最大alphaはBIZ UDGothicで64/25、MS Gothicで255/255だった。この数値は今回の描画環境のもので、実ユーザー環境の画素値を測ったものではない（`.tools/font-compare.png`、`.tools/font-compare.json`）。
+
+MS Gothicでも`iiii`・`WWWW`・`日本`は14px時に28px、18px時に36pxで一致したが、実CodeMirrorの太字部分は14px時の半角幅が7pxから8pxに変わり、表の列が19pxずれたため採用しなかった（`.tools/ms-gothic-bold-debug.json`）。Consolasと日本語フォールバックの組み合わせも幅が一致しなかった。
+
+最終実装はUDEV Gothic HS v2.2.0のRegular/Bold（通常幅1:2、合字なし、全角スペース非可視化）を無加工で同梱し、Editorだけで読み込む。公式Release ZIPのSHA-256をGitHubのdigestと照合し、TTFのハッシュと出典を`src/fonts/README.md`に記録した。元フォントを含めたOFL通知を`docs/licenses/`へ収録し、配布用通知の生成処理にも追加した。初期文字幅の計測前に両ウェイトを読み込む。Viewer・メニュー・印刷/PDFは変更していない。表の実描画テストに14px/18pxでアンダーバーの最大alphaが128以上あることの確認を追加した。
+
+最終の型検査・Vitest19ファイル103件・lint・フロントエンドビルドが成功した。隔離Edgeの`test:table`で各列のずれが0px、14px/18pxの通常・太字とも半角4文字と日本語2文字の幅が一致し、アンダーバーの最大alphaは4条件すべて255だった。表示HTML・選択・Undo/Redoも保持した。`test:scroll`・`test:zoom`も成功し、左右追従・クリック位置・3表示モード・50〜300%の倍率・印刷内容を維持した。CDPで実CodeMirrorがカスタムフォントのUDEVGothicHS-Regular/Boldを使うことを確認し、PNGも目視した（`.tools/table-format-smoke-result.json`、`.tools/editor-font-debug.json`、`.tools/editor-font-debug.png`）。
+
+最大化起動の変更を含むWindows x64 GNU release exe（35,739,509バイト）を生成した（`.tools/build-font-maximized.log`）。`dist/assets/`のフォント2件は上流TTFのSHA-256と一致し、exe内に両アセット名があること、生成した配布用通知に3件の全文が含まれることを照合した（`.tools/font-assets-audit.json`）。大きなJSチャンクの警告は継続し、フォント追加によりTTF約7.74MBがフロントエンド出力に増える。今回変更のインストーラー/更新ZIP生成・インストール・実WebView2のGUI受入・異なるDPI環境・commit/push・公開は未実施。
+
+## v0.1.30：ファイルの関連付け起動時の最大化
+
+起動引数から新しい文書を開く際に、TauriのWebviewWindowBuilderで最初から最大化するようにした。初回起動とsingle-instance転送の両方が同じ経路を使う。既に開いている文書の前面化・未保存本文・サイズ状態、アプリ内の開く/リンク/ドロップ・新規文書、更新後の保存状態復元は従来の経路を維持する。
+
+型検査・Vitest19ファイル103件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・Windows desktopを含むall-targets clippy（-D warnings）・fmtに成功した（`.tools/validate-maximized-launch.log`）。フォント変更と合わせてGNU release exeも生成した。実WebView2での関連付けダブルクリック・最大化のGUI確認、今回変更のインストーラー/更新ZIP生成・インストール・commit/push・公開は未実施。
+
 ## v0.1.29公開確認（2026-12-07 11:27:58 JST）
 
 実装コミット`56d065877dcbcab91e6c665c0aed79673c9ddfea`をmasterへpushし、同じコミットをタグ`v0.1.29`として[SaruMD v0.1.29 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.29)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.29へ更新済み。

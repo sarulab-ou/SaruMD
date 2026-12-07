@@ -69,9 +69,9 @@ pnpm desktop:build
 設定されたbeforeBuildCommandが型チェックとフロントエンドビルドを実行し、NSISを作成します。ワークスペースルートの標準出力先：
 
 - `target/x86_64-pc-windows-msvc/release/SaruMD.exe`
-- `target/x86_64-pc-windows-msvc/release/bundle/nsis/SaruMD_0.1.29_x64-setup.exe`
+- `target/x86_64-pc-windows-msvc/release/bundle/nsis/SaruMD_0.1.30_x64-setup.exe`
 
-`CARGO_TARGET_DIR`で出力先を変更できます。今回生成したGNU試用版は`target/verified/x86_64-pc-windows-gnu/release/`にあります。公開用の[v0.1.29リリース](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.29)から初回導入用インストーラー・更新用ZIP・SHA-256チェックサムを取得できます。
+`CARGO_TARGET_DIR`で出力先を変更できます。今回生成したGNU試用版は`target/verified/x86_64-pc-windows-gnu/release/`にあります。公開用の[v0.1.30リリース](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.30)から初回導入用インストーラー・更新用ZIP・SHA-256チェックサムを取得できます。
 
 MSVC版は今回未生成です。Tauriが公式にサポートするWindowsターゲットはMSVCです。[公式Windowsビルド資料](https://v2.tauri.app/distribute/windows-installer/)
 
@@ -115,7 +115,9 @@ cargo metadata --locked --format-version 1 --filter-platform x86_64-pc-windows-m
 pnpm licenses
 ```
 
-`scripts/licenses.mjs`はインストール済みnpm依存、Cargoメタデータ、`docs/licenses/`の補足通知を統合します。現在の通知はGNU対象と開発依存も含みます。MSVCで再配布する前には対象を合わせて再生成してください。[補足通知の出典](licenses/README.md)
+`scripts/licenses.mjs`はインストール済みnpm依存、Cargoメタデータ、`docs/licenses/`の補足通知と同梱フォントのOFL通知を統合します。現在の通知はGNU対象と開発依存も含みます。MSVCで再配布する前には対象を合わせて再生成してください。[補足通知の出典](licenses/README.md)
+
+Editor用のUDEV Gothic HS v2.2.0 Regular/Boldは`src/fonts/`へ無加工で同梱しています。[取得元・SHA-256](../src/fonts/README.md)を参照してください。`src/editor-font.css`のTTF参照はViteの出力アセットに含まれ、Tauriの実行ファイルへ埋め込まれます。外部フォント配信やOSへのフォント登録は不要です。両ウェイトを読み込んでからEditorを初期化します。
 
 SaruMD自身のライセンスは[MIT](../LICENSE)です。依存ライブラリのライセンスはそれぞれ維持します。
 
