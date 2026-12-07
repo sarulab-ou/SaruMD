@@ -1,12 +1,12 @@
 # 設計判断
 
-## Viewerのi/jスクロールと操作対象の背景表示
+## Viewerのk/i/jスクロールと操作対象の背景表示
 
-プレビューiframe内だけで修飾キーなしのi/jを受け、上/下へ本文の行高3行分を即時スクロールする。長押しのrepeatも扱う。IME変換・keyCode229・Ctrl/Alt/Meta/Shift・入力欄・contenteditable・モーダル・排他処理・印刷中は対象外。Editorの通常の文字入力は変更しない。ScrollSyncの既存keydown/scroll入力経路を使って、左右分割時はEditorも対応位置へ追従する。
+プレビューiframe内だけで修飾キーなしのk/i/jを受け、k/iを上、jを下へ本文の行高3行分を即時スクロールする。長押しのrepeatも扱う。IME変換・keyCode229・Ctrl/Alt/Meta/Shift・入力欄・contenteditable・モーダル・排他処理・印刷中は対象外。Editorの通常の文字入力は変更しない。ScrollSyncの既存keydown/scroll入力経路を使って、左右分割時はEditorも対応位置へ追従する。
 
 setupPaneActivityでEditor内とiframe内のfocus/pointerdownを監視する。メニューやアドレスバーに移動しても最後の操作対象を保持する。非選択側は#f3f4f5の背景とし、文字や画像全体のopacityは下げない。iframe内は信頼済みルートのdata-activeで背景を切り替え、外側のCSSをサンドボックス内へ注入する仕組みや権限は追加しない。印刷DOMはarticleだけのため操作対象の背景を引き継がない。
 
-プレビュー本文からのソース移動はrevealSource(offset, false)で選択位置だけを変更し、フォーカスはViewerへ残す。Viewerをクリックしてからi/jで閲覧を続けられる。編集・検索などの明示的なEditor操作では既存のfocus処理に従い、選択表示もEditorへ切り替える。単独表示モードの切り替えでも同じfocus経路で表示を更新する。
+プレビュー本文からのソース移動はrevealSource(offset, false)で選択位置だけを変更し、フォーカスはViewerへ残す。Viewerをクリックしてからk/i/jで閲覧を続けられる。編集・検索などの明示的なEditor操作では既存のfocus処理に従い、選択表示もEditorへ切り替える。単独表示モードの切り替えでも同じfocus経路で表示を更新する。
 
 ## Editor/Viewer共通の表示倍率（0.1.24）
 

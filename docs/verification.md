@@ -1,5 +1,17 @@
 # 検証記録（最終更新：2026-12-07）
 
+## v0.1.27：Viewerのkによる上移動
+
+0.1.26はi=上・j=下のみを処理し、kは未割り当てだった。kも上移動に追加し、iの上移動とjの下移動を維持した。IME・修飾キー・入力欄・操作ガードを変えず、kの長押しと保護条件も単体テストへ追加した。
+
+Vitest18ファイル96件と隔離ヘッドレスEdgeの`pnpm run test:scroll`が成功した。k/iそれぞれでjの下移動から上へ戻ること、左右追従、本文・選択・Undo・非選択背景・印刷DOMの維持を確認した（`.tools/scroll-smoke-result.json`）。Rust core Linux25件/Windows27件、all-targets clippyとfmtも成功（`.tools/validate-viewer-k.log`）。実WebView2のGUI受入、パッケージ生成、インストール、commit/push、公開は未実施。
+
+型検査・lint・フロントエンドビルドも成功した。既存の大きなJSチャンクの警告は継続する。
+
+公開準備として0.1.27へ更新し、READMEのタイトル・直接ダウンロード先を変更した。型検査・Vitest96件・lint・フロントエンドビルド、Rust core Linux25件/Windows27件・all-targets clippy・fmtを再確認した（`.tools/validate-0.1.27.log`）。Windows x64 GNU release、NSIS、更新用ZIPを生成し、7-Zip検査/隔離展開でexe（NSISマーカーのみ正規化）・DLL・ライセンス・更新スクリプト3件・現行アセット3件を原本と照合した。ZIPのmanifest内4ファイルも原本と一致した（`.tools/final-build-0.1.27.log`、`.tools/installer-audit-0.1.27.json`、`.tools/update-artifact-audit-0.1.27.json`）。
+
+インストーラー`SaruMD_0.1.27_x64-setup.exe`は6,419,974バイト、SHA-256 `725c68a77e7f0f7a1e9cc3efe9915d63579a9d93e2bf22f905c526275ada55d5`。更新用ZIP`SaruMD_0.1.27_x64-update.zip`は9,163,555バイト、SHA-256 `b50651c5777f82aa006cc418b53204a378f59b5f8406b010ad6aad8647ec6ebf`。出力先は`target/verified/x86_64-pc-windows-gnu/release/bundle/`のnsis/update配下。既存のGNUクロスビルド・署名なしの警告も継続する。
+
 ## v0.1.26公開確認（2026-12-07 09:39:54 JST）
 
 実装コミット`fad07b419840cf3e6a0758cf1dc5f634f5a8f46d`をmasterへpushし、同じコミットをタグ`v0.1.26`として[SaruMD v0.1.26 (Preview)](https://github.com/sarulab-ou/SaruMD/releases/tag/v0.1.26)を公開した。isDraft=false、isPrerelease=trueとリモートタグのコミットを照合した。READMEのタイトル・直接ダウンロード先も0.1.26へ更新済み。

@@ -42,7 +42,7 @@ async function setup() {
   return { frame, image, preview, worker: WorkerStub.current };
 }
 
-it('scrolls up with i and down with j, including repeat, and respects guards', async () => {
+it('scrolls up with k/i and down with j, including repeat, and respects guards', async () => {
   const { frame, preview } = await setup();
   const doc = frame.contentDocument!;
   const scroll = vi
@@ -60,10 +60,14 @@ it('scrolls up with i and down with j, including repeat, and respects guards', a
   };
   expect(press('j').defaultPrevented).toBe(true);
   expect(scroll.mock.calls.at(-1)![1]).toBeGreaterThan(0);
-  expect(press('i').defaultPrevented).toBe(true);
-  expect(scroll.mock.calls.at(-1)![1]).toBeLessThan(0);
+  for (const key of ['k', 'i']) {
+    expect(press(key).defaultPrevented).toBe(true);
+    expect(scroll.mock.calls.at(-1)![1]).toBeLessThan(0);
+  }
   press('j', { repeat: true });
-  expect(scroll).toHaveBeenCalledTimes(3);
+  press('k', { repeat: true });
+  expect(scroll.mock.calls.at(-1)![1]).toBeLessThan(0);
+  expect(scroll).toHaveBeenCalledTimes(5);
   scroll.mockClear();
   for (const options of [
     { ctrlKey: true },
@@ -73,18 +77,23 @@ it('scrolls up with i and down with j, including repeat, and respects guards', a
     { isComposing: true },
     { keyCode: 229 },
   ])
-    press('j', options);
+    for (const key of ['j', 'k', 'i']) press(key, options);
   preview.canScroll = () => false;
   press('j');
+  press('k');
   preview.canScroll = () => true;
   preview.setActive(false);
   expect(doc.documentElement.dataset.active).toBe('false');
   press('i');
+  press('k');
   preview.setActive(true);
   const input = doc.createElement('input');
   doc.body.append(input);
   input.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }),
+  );
+  input.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'k', bubbles: true, cancelable: true }),
   );
   expect(scroll).not.toHaveBeenCalled();
 });

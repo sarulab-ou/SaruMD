@@ -237,7 +237,7 @@ export class Preview {
               !event.altKey &&
               !event.metaKey &&
               !event.shiftKey &&
-              ['i', 'j'].includes(event.key) &&
+              ['i', 'j', 'k'].includes(event.key) &&
               !target?.closest?.('input,textarea,select,[contenteditable]')
             ) {
               event.preventDefault();
@@ -245,7 +245,7 @@ export class Preview {
               const step =
                 (Number.parseFloat(win.getComputedStyle(doc.body).lineHeight) ||
                   28) * 3;
-              win.scrollBy(0, (key === 'i' ? -1 : 1) * step);
+              win.scrollBy(0, (key === 'j' ? 1 : -1) * step);
               return;
             }
             if (

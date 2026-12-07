@@ -423,23 +423,33 @@ $$
     throw new Error('Inactive editor is not gray');
   const beforeKeys = frame.contentWindow!.scrollY;
   const beforeText = text;
-  doc.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }),
-  );
-  await frames();
-  if (frame.contentWindow!.scrollY <= beforeKeys)
-    throw new Error('j did not scroll down');
-  const down = frame.contentWindow!.scrollY;
-  doc.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'i', bubbles: true, cancelable: true }),
-  );
-  await frames();
-  if (
-    frame.contentWindow!.scrollY >= down ||
-    text !== beforeText ||
-    !editor.view.state.selection.eq(selection)
-  )
-    throw new Error('i did not scroll up or keys changed the source');
+  for (const up of ['k', 'i']) {
+    doc.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'j',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await frames();
+    if (frame.contentWindow!.scrollY <= beforeKeys)
+      throw new Error('j did not scroll down');
+    const down = frame.contentWindow!.scrollY;
+    doc.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: up,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await frames();
+    if (
+      frame.contentWindow!.scrollY >= down ||
+      text !== beforeText ||
+      !editor.view.state.selection.eq(selection)
+    )
+      throw new Error(`${up} did not scroll up or keys changed the source`);
+  }
   if (
     Math.abs(
       editorScrollPane(editor.view, () => preview.sourceLines).position().line -
